@@ -10,7 +10,7 @@ const SPOTLIGHT = ["ashwagandha", "amalaki", "brahmi", "haritaki", "guduchi", "s
 export default function Home() {
   const picked = D.products.filter((p) => p.featured);
   const featured = picked.length ? picked : D.products.slice(0, 4);
-  const hero = byId("p4") || D.products[0];
+  const hero = byId("p17") || D.products[0]; // Ashoka Cordial 450 ml, the flagship
   const spotlight = SPOTLIGHT.filter((k) => ING[k]);
 
   return (
