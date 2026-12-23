@@ -64,7 +64,7 @@ export default function Home() {
           </div>
           <ProductGrid products={featured} />
           <p style={{ textAlign: "center", marginTop: 40 }}>
-            <Link className="btn btn-ghost" href="/shop">View all {products.length} remedies</Link>
+            <Link className="btn btn-ghost" href="/shop">View all</Link>
           </p>
         </div>
       </section>
