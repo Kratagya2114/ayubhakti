@@ -245,7 +245,7 @@ export function Intro() {
         <p className="translit">Sarve santu nirāmayāḥ</p>
         <p className="meaning">“May all be free from illness.”</p>
         <div className="brand">AYUBHAKTI</div>
-        <button className="btn btn-light enter" onClick={hide}>Enter the apothecary</button>
+        <button className="btn btn-light enter" onClick={hide}>Enter the store</button>
       </div>
     </div>
   );

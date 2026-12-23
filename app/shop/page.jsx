@@ -14,7 +14,7 @@ export default async function ShopPage({ searchParams }) {
   return (
     <>
       <section className="page-head container">
-        <span className="eyebrow">The Apothecary</span>
+        <span className="eyebrow">Our Store</span>
         <h1>All remedies</h1>
         <p>Classical formulas for every season of life, each one traceable to its text and its soil.</p>
       </section>
