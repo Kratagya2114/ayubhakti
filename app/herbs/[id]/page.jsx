@@ -70,7 +70,7 @@ export default async function HerbPage({ params }) {
           <div className="panel">
             <h3><LeafIcon /> Traditional uses</h3>
             <div className="pd-meta">{g.uses.map((u) => <span key={u} className="pill">{u}</span>)}</div>
-            <p><b>Dosha:</b> {g.dosha}<br /><b>Our source:</b> {g.region}</p>
+            <p><b>Dosha:</b> {g.dosha}<br /><b>Region:</b> {g.region}</p>
           </div>
         </div>
         {found.length > 0 && (

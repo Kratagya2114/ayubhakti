@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { D, ING, S, SITE_URL, bySlug, inr, off, relatedProducts, stars, variants } from "@/lib/utils";
+import { D, S, SITE_URL, bySlug, inr, off, relatedProducts, stars, variants } from "@/lib/utils";
 import { ProductArt } from "@/components/art";
-import { LeafIcon, ReturnIcon, ScrollIcon, SealIcon, TruckIcon } from "@/components/icons";
+import { LeafIcon, ReturnIcon, ScrollIcon, TruckIcon } from "@/components/icons";
 import { StoryManuscript } from "@/components/narration";
 import { BuyBox, IngredientList, ProductGrid } from "@/components/shop";
 
@@ -28,7 +28,6 @@ export default async function ProductPage({ params }) {
   if (!p) notFound();
   const o = off(p);
   const vs = variants(p);
-  const regions = p.ingredients.slice(0, 2).map(([id]) => ING[id].region).join(" & ");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -74,7 +73,6 @@ export default async function ProductPage({ params }) {
           <div className="pd-meta">
             <span className="pill">{p.size}</span>
             {p.concerns.map((c) => <span key={c} className="pill">{c}</span>)}
-            {p.batch && <span className="pill">Batch {p.batch}</span>}
           </div>
           {vs.length > 1 && (
             <nav className="pd-options" aria-label={p.optionType || "Size"}>
@@ -90,7 +88,6 @@ export default async function ProductPage({ params }) {
           )}
           <BuyBox p={p} />
           <div className="pd-assure">
-            {p.batch && <div><SealIcon /><span>Lab-certified batch</span></div>}
             {p.classical && <div><ScrollIcon /><span>Classical formula</span></div>}
             <div><TruckIcon /><span>Free shipping over {inr(S.freeShippingAbove)}</span></div>
             <div><ReturnIcon /><span>Easy 7-day returns</span></div>
@@ -145,27 +142,6 @@ export default async function ProductPage({ params }) {
             )}
           </div>
         </div>
-
-        {p.batch && p.classical && (
-          <div>
-            <div className="section-head" style={{ marginBottom: 30 }}>
-              <span className="eyebrow">Seed to shelf</span>
-              <h2>The journey of this batch</h2>
-            </div>
-            <div className="journey">
-              <div><b>Sourced</b>{regions}</div>
-              <div><b>Hand-cleaned</b>Sorted &amp; shade-dried by hand</div>
-              <div><b>Classically prepared</b>{p.classical.ref.split("·")[0]}</div>
-              <div><b>Lab-tested</b>Metals, microbes &amp; aflatoxins</div>
-              <div><b>Vaidya-sealed</b>Approved &amp; sealed for you</div>
-            </div>
-            <p style={{ textAlign: "center", marginTop: 24 }}>
-              <Link className="btn btn-ghost" href={`/verify?code=${p.batch}`}>
-                <SealIcon style={{ width: 18 }} /> View lab certificate for batch {p.batch}
-              </Link>
-            </p>
-          </div>
-        )}
 
         <div>
           <div className="section-head" style={{ marginBottom: 30 }}>

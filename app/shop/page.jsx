@@ -2,7 +2,7 @@ import ShopClient from "./ShopClient";
 
 export const metadata = {
   title: "Shop",
-  description: "All Ayubhakti remedies: Rasayana, Churna, Vati, drops and resins, each traceable to its classical text and its soil.",
+  description: "All Ayubhakti remedies: Rasayana, Churna, Vati, drops and resins.",
   alternates: { canonical: "/shop" },
 };
 
@@ -16,7 +16,7 @@ export default async function ShopPage({ searchParams }) {
       <section className="page-head container">
         <span className="eyebrow">Our Store</span>
         <h1>All remedies</h1>
-        <p>Classical formulas for every season of life, each one traceable to its text and its soil.</p>
+        <p>Classical formulas for every season of life.</p>
       </section>
       {/* Keyed so a new search from the header resets the filters. */}
       <ShopClient key={JSON.stringify(initial)} initial={initial} />

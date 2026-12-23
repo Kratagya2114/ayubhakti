@@ -23,7 +23,7 @@ export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Ayubhakti · Classical Ayurveda", template: "%s · Ayubhakti" },
   description:
-    "Ayubhakti: classical Ayurvedic remedies made as the ancient texts prescribe, with lab-tested batches you can verify online.",
+    "Ayubhakti: classical Ayurvedic remedies made as the ancient texts prescribe.",
   icons: { icon: favicon },
   openGraph: { siteName: "Ayubhakti", type: "website", locale: "en_IN" },
 };
@@ -48,8 +48,7 @@ function Footer() {
               <LogoText />
             </Link>
             <p style={{ fontSize: ".9rem" }}>
-              Devotion to life. Classical Ayurvedic remedies, prepared as the ancient physicians prescribed and tested
-              batch by batch.
+              Devotion to life. Classical Ayurvedic remedies, prepared as the ancient physicians prescribed.
             </p>
             <p className="foot-licence">
               {S.licence}<br />{S.gmp}<br />{S.fssai}
@@ -67,7 +66,6 @@ function Footer() {
             <h4>Discover</h4>
             <Link href="/heritage">Our heritage</Link>
             <Link href="/herbs">Herb library</Link>
-            <Link href="/verify">Verify a batch</Link>
             <Link href="/account">My account</Link>
           </div>
           <div>

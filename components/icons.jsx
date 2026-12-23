@@ -18,9 +18,6 @@ const Sv = ({ children, ...props }) => (
 export const HeartIcon = (p) => (
   <Sv {...p}><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z" /></Sv>
 );
-export const ShieldIcon = (p) => (
-  <Sv {...p}><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="m9 12 2 2 4-4" /></Sv>
-);
 export const ScrollIcon = (p) => (
   <Sv {...p}>
     <path d="M8 4h10a2 2 0 0 1 2 2v2h-4" />
@@ -28,9 +25,6 @@ export const ScrollIcon = (p) => (
     <path d="M8 4a2 2 0 0 0-2 2v11" />
     <path d="M9.5 9h3.5M9.5 12.5h3.5" />
   </Sv>
-);
-export const FlaskIcon = (p) => (
-  <Sv {...p}><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3" /><path d="M7.5 15h9" /></Sv>
 );
 export const LeafIcon = (p) => (
   <Sv {...p}><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15" /><path d="M5 19 14 10" /></Sv>
@@ -51,9 +45,6 @@ export const ReturnIcon = (p) => (
   <Sv {...p}><path d="M4 10h11a5 5 0 0 1 0 10H9" /><path d="m8 6-4 4 4 4" /></Sv>
 );
 export const ChevIcon = (p) => <Sv {...p}><path d="m6 9 6 6 6-6" /></Sv>;
-export const VaidyaIcon = (p) => (
-  <Sv {...p}><circle cx="12" cy="7" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /><path d="M12 14v4M10 16h4" /></Sv>
-);
 export const SearchIcon = (p) => <Sv {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Sv>;
 export const UserIcon = (p) => <Sv {...p}><path d="M20 21a8 8 0 0 0-16 0" /><circle cx="12" cy="8" r="4" /></Sv>;
 export const CartIcon = (p) => (

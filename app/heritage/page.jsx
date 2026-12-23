@@ -1,11 +1,10 @@
-import { D, initials } from "@/lib/utils";
 import { Ornament } from "@/components/art";
 import Timeline from "@/components/Timeline";
 
 export const metadata = {
   title: "Our heritage",
   description:
-    "Ayurveda, the science of life: its history from the Vedas to today, the three doshas, the eight branches and the vaidyas behind every Ayubhakti batch.",
+    "Ayurveda, the science of life: its history from the Vedas to today, the three doshas and the eight branches.",
   alternates: { canonical: "/heritage" },
 };
 
@@ -60,25 +59,6 @@ export default function HeritagePage() {
           <div className="branches">
             {BRANCHES.map(([d, n, t]) => (
               <div key={n} className="branch reveal"><span className="deva">{d}</span><h4>{n}</h4><p>{t}</p></div>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">The Vaidya Council</span>
-            <h2>The physicians behind every batch</h2>
-            <p style={{ fontSize: ".8rem" }}>(Demo profiles — replace with your real team)</p>
-          </div>
-          <div className="vaidyas">
-            {D.vaidyas.map((v) => (
-              <div key={v.name} className="vaidya reveal">
-                <div className="avatar">{initials(v.name)}</div>
-                <h3>{v.name}</h3>
-                <b>{v.role}</b>
-                <small>{v.creds} · {v.years} years</small>
-              </div>
             ))}
           </div>
         </div>

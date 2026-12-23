@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { D, S, byId, inr, totals } from "@/lib/utils";
 import { useStore } from "./StoreProvider";
 import { Ornament } from "./art";
-import { HeartIcon, LeafIcon, LockIcon, ScrollIcon, SealIcon, ShieldIcon } from "./icons";
+import { HeartIcon, LeafIcon, LockIcon, ScrollIcon, SealIcon } from "./icons";
 import { CartLine, FreeShipBar, ProductGrid, SummaryRows } from "./shop";
 
 /** Only allow same-site paths as post-login destinations. */
@@ -128,7 +128,7 @@ export function CheckoutView() {
       date: new Date().toISOString(),
       items: st.cart.map((i) => {
         const p = byId(i.id);
-        return { id: p.id, name: p.name, price: p.price, qty: i.qty, batch: p.batch };
+        return { id: p.id, name: p.name, price: p.price, qty: i.qty };
       }),
       address,
       ...opts,
@@ -229,7 +229,6 @@ export function CheckoutView() {
           <SummaryRows t={t} />
           <p className="form-error">{err}</p>
           <button className="btn btn-primary btn-block">Place order</button>
-          <div className="secure-note"><ShieldIcon /><span>Every item ships with its batch certificate code.</span></div>
         </aside>
       </form>
     </>
@@ -357,7 +356,6 @@ export function AccountView() {
         <aside className="panel summary">
           <h3>Quick links</h3>
           <p><Link className="link" href="/wishlist">My wishlist ({st.wish.length})</Link></p>
-          <p><Link className="link" href="/verify">Verify a batch</Link></p>
           <button
             className="btn btn-ghost btn-block"
             onClick={() => {
@@ -402,19 +400,11 @@ export function OrderView({ id }) {
           Your order <b>{o.id}</b> is confirmed. Expected delivery by <b>{eta}</b>.
         </p>
         <div className="panel" style={{ textAlign: "left", marginTop: 30 }}>
-          <h3>Items &amp; batch certificates</h3>
+          <h3>Items</h3>
           {o.items.map((i) => (
             <div key={i.id} className="sum-row" style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
               <span>
                 {i.name} × {i.qty}
-                {i.batch && (
-                  <>
-                    <br />
-                    <Link className="link" style={{ fontSize: ".8rem" }} href={`/verify?code=${i.batch}`}>
-                      Batch {i.batch} · view certificate
-                    </Link>
-                  </>
-                )}
               </span>
               <b>{inr(i.price * i.qty)}</b>
             </div>

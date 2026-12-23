@@ -13,7 +13,6 @@ const NAV = [
   ["/shop", "Shop"],
   ["/herbs", "Herbs"],
   ["/heritage", "Heritage"],
-  ["/verify", "Verify batch"],
 ];
 
 export const LogoText = () => (

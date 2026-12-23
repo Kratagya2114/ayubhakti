@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { D, ING, S, byId, inr, off, priceLabel, stars, variants } from "@/lib/utils";
+import { ING, S, byId, inr, off, priceLabel, stars, variants } from "@/lib/utils";
 import { narrator } from "@/lib/narrator";
 import { useStore } from "./StoreProvider";
 import { LeafBadge, ProductArt } from "./art";
-import { ChevIcon, HeartIcon, SealIcon } from "./icons";
+import { ChevIcon, HeartIcon } from "./icons";
 import { NarratorControls, Sentences } from "./narration";
 
 export function WishButton({ id, name, className = "wish-btn", style }) {
@@ -160,83 +160,6 @@ export function BuyBox({ p }) {
   );
 }
 
-export function Coa({ code, b }) {
-  if (!b)
-    return (
-      <div className="coa-fail">
-        <b>We couldn&apos;t find batch “{code}”.</b>
-        <br />
-        Please check the code printed near the expiry date. If it still doesn&apos;t match, the product may not be
-        genuine. Write to {S.email} and we&apos;ll investigate.
-      </div>
-    );
-  const p = byId(b.productId);
-  return (
-    <div className="coa">
-      <div className="coa-head">
-        <SealIcon />
-        <div><b>Genuine Ayubhakti product · All tests passed</b><br /><span>{p.name} · Batch {code}</span></div>
-      </div>
-      <div className="coa-meta">
-        <div><span>Manufactured</span>{b.manufactured}</div>
-        <div><span>Best before</span>{b.expiry}</div>
-        <div><span>Tested by</span>{b.lab}</div>
-        <div><span>Approved by</span>{b.approvedBy}</div>
-        <div style={{ gridColumn: "1/-1" }}><span>Herb origins</span>{b.harvest.join(" · ")}</div>
-      </div>
-      <table className="tbl">
-        <thead><tr><th>Test</th><th>Permissible limit</th><th>Result</th><th /></tr></thead>
-        <tbody>
-          {b.results.map(([t, l, r]) => (
-            <tr key={t}><td>{t}</td><td>{l}</td><td>{r}</td><td className="pass">✓ Pass</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-export function VerifyBox({ initialCode = "" }) {
-  const [code, setCode] = useState(initialCode);
-  const [checked, setChecked] = useState(initialCode || null);
-  const verify = (c) => {
-    const v = c.trim().toUpperCase();
-    setCode(v);
-    setChecked(v);
-  };
-  const hints = Object.keys(D.batches).slice(0, 4);
-  return (
-    <div className="verify-box">
-      <h3>
-        <SealIcon style={{ width: 28, display: "inline", verticalAlign: -6, color: "var(--ok)" }} /> Verify your bottle
-      </h3>
-      <p>
-        Every Ayubhakti pack carries a batch code. Enter it to see the full laboratory certificate for the exact jar in
-        your hands: heavy metals, microbial purity, herb origins and the vaidya who approved it.
-      </p>
-      <form
-        className="verify-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          verify(code);
-        }}
-      >
-        <input name="code" placeholder="e.g. AYB-TRI-2609" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Batch code" required />
-        <button className="btn btn-primary">Verify batch</button>
-      </form>
-      <p className="hint">
-        Try a demo code:{" "}
-        {hints.map((c) => (
-          <span key={c}>
-            <code role="button" tabIndex={0} onClick={() => verify(c)} onKeyDown={(e) => e.key === "Enter" && verify(c)}>{c}</code>{" "}
-          </span>
-        ))}
-      </p>
-      <div>{checked && <Coa code={checked} b={D.batches[checked]} />}</div>
-    </div>
-  );
-}
-
 /** Expandable herb panels with history narration, used on product pages. */
 export function IngredientList({ ingredients }) {
   const [open, setOpen] = useState(() => new Set([0]));
@@ -280,7 +203,7 @@ export function IngredientList({ ingredients }) {
                 {g.timeline.map(([e, t]) => <li key={e + t}><b>{e}</b>{t}</li>)}
               </ul>
               <p style={{ marginTop: 14, fontSize: ".88rem" }}>
-                <b>Sourced from:</b> {g.region} · <Link className="link" href={`/herbs/${id}`}>Full herb profile</Link>
+                <b>Region:</b> {g.region} · <Link className="link" href={`/herbs/${id}`}>Full herb profile</Link>
               </p>
             </div>
           </div>
