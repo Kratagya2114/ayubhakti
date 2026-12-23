@@ -48,7 +48,7 @@ Old links like `/#/product/x` from the previous site are redirected to the new U
 | `components/shop.jsx` | Product card, buy box, cart line, summaries, batch verifier, herb accordion |
 | `components/account.jsx` | Cart, checkout, login/register, account, order and wishlist views |
 | `components/narration.jsx` | Listen controls and the self-writing story |
-| `components/art.jsx` | Drawn product packs, mandala, ornaments |
+| `components/art.jsx` | Drawn product packs, ornaments |
 | `legacy/` | The original plain HTML/CSS/JS version, for reference |
 
 ## Replacing the demo products with your real ones

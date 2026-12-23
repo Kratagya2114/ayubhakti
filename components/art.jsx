@@ -93,21 +93,6 @@ export function ProductArt({ p, className = "pa" }) {
   );
 }
 
-export function Mandala({ stroke = "#b8892b" }) {
-  const rot = (n, step) => Array.from({ length: n }, (_, i) => i * step);
-  return (
-    <svg className="mandala" viewBox="0 0 400 400" aria-hidden="true">
-      <g fill="none" stroke={stroke} strokeWidth="1" transform="translate(200 200)">
-        {[60, 96, 150, 190].map((r) => <circle key={r} r={r} opacity=".45" />)}
-        {rot(8, 45).map((a) => <path key={a} d="M0 -20 Q16 -40 0 -60 Q-16 -40 0 -20Z" transform={`rotate(${a})`} />)}
-        {rot(16, 22.5).map((a) => <path key={a} d="M0 -60 Q22 -100 0 -150 Q-22 -100 0 -60Z" transform={`rotate(${a})`} opacity=".7" />)}
-        {rot(24, 15).map((a) => <path key={a} d="M0 -150 Q12 -170 0 -190 Q-12 -170 0 -150Z" transform={`rotate(${a})`} opacity=".55" />)}
-        {rot(48, 7.5).map((a) => <circle key={a} cx="0" cy="-196" r="1.6" fill={stroke} transform={`rotate(${a})`} />)}
-      </g>
-    </svg>
-  );
-}
-
 export const Ornament = () => (
   <div className="ornament">
     <LotusIcon />

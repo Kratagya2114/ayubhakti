@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { D, ING, S, SITE_URL, bySlug, inr, off, relatedProducts, stars, variants } from "@/lib/utils";
-import { Mandala, ProductArt } from "@/components/art";
+import { ProductArt } from "@/components/art";
 import { LeafIcon, ReturnIcon, ScrollIcon, SealIcon, TruckIcon } from "@/components/icons";
 import { StoryManuscript } from "@/components/narration";
 import { BuyBox, IngredientList, ProductGrid } from "@/components/shop";
@@ -54,7 +54,6 @@ export default async function ProductPage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="pd">
         <div className="pd-art">
-          <Mandala />
           <ProductArt p={p} />
         </div>
         <div>

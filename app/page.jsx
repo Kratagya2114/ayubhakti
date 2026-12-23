@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { D, ING, byId, onePerGroup } from "@/lib/utils";
-import { LeafBadge, Mandala, Ornament, ProductArt } from "@/components/art";
+import { LeafBadge, Ornament, ProductArt } from "@/components/art";
 import { FlaskIcon, LeafIcon, ScrollIcon, SealIcon, VaidyaIcon } from "@/components/icons";
 import { ProductGrid, VerifyBox } from "@/components/shop";
 import Timeline from "@/components/Timeline";
@@ -38,7 +38,6 @@ export default function Home() {
           </div>
           <div className="hero-art">
             <span className="hero-sanskrit">आयु</span>
-            <Mandala />
             <Link href={`/product/${hero.slug}`} className="hero-product" aria-label={hero.name}>
               <ProductArt p={hero} className="" />
             </Link>
