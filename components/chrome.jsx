@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { D, ING, S, inr, productHaystack, totals } from "@/lib/utils";
+import { D, ING, S, inr, onePerGroup, priceLabel, productHaystack, totals } from "@/lib/utils";
 import { useStore } from "./StoreProvider";
 import { LeafBadge, ProductArt } from "./art";
 import { CartIcon, CloseIcon, HeartIcon, LeafIcon, LogoMark, MenuIcon, SearchIcon, UserIcon } from "./icons";
@@ -144,7 +144,7 @@ export function SearchOverlay() {
   }, [st.searchOpen]);
 
   const t = term.trim().toLowerCase();
-  const ps = t ? D.products.filter((p) => productHaystack(p).includes(t)) : [];
+  const ps = t ? onePerGroup(D.products.filter((p) => productHaystack(p).includes(t))) : [];
   const gs = t
     ? Object.entries(ING).filter(([, g]) => (g.name + " " + g.latin + " " + g.sanskrit).toLowerCase().includes(t))
     : [];
@@ -174,7 +174,7 @@ export function SearchOverlay() {
           {ps.map((p) => (
             <Link key={p.id} href={`/product/${p.slug}`} onClick={close}>
               <span className="li-art"><ProductArt p={p} className="" /></span>
-              <span><b>{p.name}</b><br /><small>{inr(p.price)} · {p.category}</small></span>
+              <span><b>{p.group || p.name}</b><br /><small>{priceLabel(p)} · {p.category}</small></span>
             </Link>
           ))}
           {gs.map(([k, g]) => (

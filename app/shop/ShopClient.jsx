@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { D, productHaystack } from "@/lib/utils";
+import { D, onePerGroup, productHaystack } from "@/lib/utils";
 import { LeafIcon } from "@/components/icons";
 import { ProductCard } from "@/components/shop";
 
@@ -11,12 +11,12 @@ export default function ShopClient({ initial }) {
 
   const list = useMemo(() => {
     const term = f.q.toLowerCase();
-    const ps = D.products.filter(
+    const ps = onePerGroup(D.products.filter(
       (p) =>
         (!f.cat || p.category === f.cat) &&
         (!f.concern || p.concerns.includes(f.concern)) &&
         (!term || productHaystack(p).includes(term))
-    );
+    ));
     if (f.sort === "low") ps.sort((a, b) => a.price - b.price);
     else if (f.sort === "high") ps.sort((a, b) => b.price - a.price);
     else if (f.sort === "rating") ps.sort((a, b) => (b.rating || 0) - (a.rating || 0));

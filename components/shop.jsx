@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { D, ING, S, byId, inr, off, stars } from "@/lib/utils";
+import { D, ING, S, byId, inr, off, priceLabel, stars, variants } from "@/lib/utils";
 import { narrator } from "@/lib/narrator";
 import { useStore } from "./StoreProvider";
 import { LeafBadge, ProductArt } from "./art";
@@ -39,22 +39,28 @@ export function useAddToCart() {
 export function ProductCard({ p }) {
   const add = useAddToCart();
   const o = off(p);
+  const vs = variants(p);
+  const name = p.group || p.name;
   return (
     <article className="card reveal">
-      <WishButton id={p.id} name={p.name} />
-      <Link href={`/product/${p.slug}`} className="card-art" aria-label={p.name}>
+      <WishButton id={p.id} name={name} />
+      <Link href={`/product/${p.slug}`} className="card-art" aria-label={name}>
         <span className="card-tag">{p.featured ? "Bestseller" : p.category}</span>
         {o > 0 && <span className="card-off">−{o}%</span>}
         <ProductArt p={p} />
       </Link>
       <div className="card-body">
-        <span className="card-sk">{p.sanskritName || p.size}</span>
-        <h3><Link href={`/product/${p.slug}`}>{p.name}</Link></h3>
+        <span className="card-sk">{vs.length > 1 ? vs.map((v) => v.option || v.size).join(" · ") : p.sanskritName || p.size}</span>
+        <h3><Link href={`/product/${p.slug}`}>{name}</Link></h3>
         {p.rating && <div className="stars">{stars(p.rating)}<small>{p.rating} ({p.reviews})</small></div>}
         <p className="card-short">{p.short}</p>
         <div className="card-foot">
-          <div className="price"><b>{inr(p.price)}</b>{o > 0 && <s>{inr(p.mrp)}</s>}</div>
-          <button className="btn btn-primary btn-sm" onClick={() => add(p.id)}>Add to cart</button>
+          <div className="price"><b>{priceLabel(p)}</b>{o > 0 && <s>{inr(p.mrp)}</s>}</div>
+          {vs.length > 1 ? (
+            <Link className="btn btn-primary btn-sm" href={`/product/${p.slug}`}>Choose {(p.optionType || "Size").toLowerCase()}</Link>
+          ) : (
+            <button className="btn btn-primary btn-sm" onClick={() => add(p.id)}>Add to cart</button>
+          )}
         </div>
       </div>
     </article>

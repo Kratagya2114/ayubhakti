@@ -85,6 +85,9 @@ Edit only `lib/data.js`.
 6. **Brochure-style products** (see `brochure()` in `lib/data.js`): `composition: { per, items: [[name, qty], …] }`,
    `type`, `hindi`, `claims`. `rating`, `reviews`, `batch`, `story`, `classical` and `sanskritName` are optional;
    the page hides the matching sections (reviews, lab certificate, story, classical reference) when they are missing.
+7. **Sizes and flavours**: add one product per size, cheapest first, all with the same `group: "Ashoka Cordial"`.
+   Listings show the group once and the product page shows a picker. `option` overrides the picker label
+   (default: `size`) and `optionType: "Flavour"` its title (default: "Size").
 
 Have your vaidya review every historical and therapeutic statement before launch,
 and remove the sample reviews and vaidya profiles unless they are real.

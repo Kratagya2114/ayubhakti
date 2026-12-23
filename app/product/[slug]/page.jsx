@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { D, ING, S, SITE_URL, bySlug, inr, off, relatedProducts, stars } from "@/lib/utils";
+import { D, ING, S, SITE_URL, bySlug, inr, off, relatedProducts, stars, variants } from "@/lib/utils";
 import { Mandala, ProductArt } from "@/components/art";
 import { LeafIcon, ReturnIcon, ScrollIcon, SealIcon, TruckIcon } from "@/components/icons";
 import { StoryManuscript } from "@/components/narration";
@@ -27,6 +27,7 @@ export default async function ProductPage({ params }) {
   const p = bySlug((await params).slug);
   if (!p) notFound();
   const o = off(p);
+  const vs = variants(p);
   const regions = p.ingredients.slice(0, 2).map(([id]) => ING[id].region).join(" & ");
 
   const jsonLd = {
@@ -76,6 +77,18 @@ export default async function ProductPage({ params }) {
             {p.concerns.map((c) => <span key={c} className="pill">{c}</span>)}
             {p.batch && <span className="pill">Batch {p.batch}</span>}
           </div>
+          {vs.length > 1 && (
+            <nav className="pd-options" aria-label={p.optionType || "Size"}>
+              <b>{p.optionType || "Size"}</b>
+              <div className="chips">
+                {vs.map((v) => (
+                  <Link key={v.id} href={`/product/${v.slug}`} replace scroll={false} className={`chip${v.id === p.id ? " on" : ""}`} aria-current={v.id === p.id ? "page" : undefined}>
+                    {v.option || v.size}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          )}
           <BuyBox p={p} />
           <div className="pd-assure">
             {p.batch && <div><SealIcon /><span>Lab-certified batch</span></div>}

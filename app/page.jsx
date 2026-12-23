@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { D, ING, byId } from "@/lib/utils";
+import { D, ING, byId, onePerGroup } from "@/lib/utils";
 import { LeafBadge, Mandala, Ornament, ProductArt } from "@/components/art";
 import { FlaskIcon, LeafIcon, ScrollIcon, SealIcon, VaidyaIcon } from "@/components/icons";
 import { ProductGrid, VerifyBox } from "@/components/shop";
@@ -8,8 +8,9 @@ import Timeline from "@/components/Timeline";
 const SPOTLIGHT = ["ashwagandha", "amalaki", "brahmi", "haritaki", "guduchi", "shilajit"];
 
 export default function Home() {
-  const picked = D.products.filter((p) => p.featured);
-  const featured = picked.length ? picked : D.products.slice(0, 4);
+  const products = onePerGroup(D.products);
+  const picked = products.filter((p) => p.featured);
+  const featured = picked.length ? picked : products.slice(0, 4);
   const hero = byId("p17") || D.products[0]; // Ashoka Cordial 450 ml, the flagship
   const spotlight = SPOTLIGHT.filter((k) => ING[k]);
 
@@ -29,7 +30,7 @@ export default function Home() {
               <Link className="btn btn-ghost" href="/verify"><SealIcon style={{ width: 18 }} /> Verify a batch</Link>
             </div>
             <div className="hero-stats">
-              <div><b>{D.products.length}</b><span>Classical formulas</span></div>
+              <div><b>{products.length}</b><span>Classical formulas</span></div>
               <div><b>{Object.keys(ING).length}</b><span>Heritage herbs</span></div>
               <div><b>100%</b><span>Batches lab-tested</span></div>
               <div><b>2,000+</b><span>Years of tradition</span></div>
@@ -64,7 +65,7 @@ export default function Home() {
           </div>
           <ProductGrid products={featured} />
           <p style={{ textAlign: "center", marginTop: 40 }}>
-            <Link className="btn btn-ghost" href="/shop">View all {D.products.length} remedies</Link>
+            <Link className="btn btn-ghost" href="/shop">View all {products.length} remedies</Link>
           </p>
         </div>
       </section>

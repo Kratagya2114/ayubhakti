@@ -9,7 +9,10 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { byId } from "@/lib/utils";
+import { byId, variants } from "@/lib/utils";
+
+// The wishlist saves a product, not a size: every variant is stored as its first one.
+const wishId = (id) => (byId(id) ? variants(byId(id))[0].id : id);
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -44,7 +47,7 @@ async function hashPw(pw, salt) {
 function loadAll() {
   return {
     cart: read("ayu_cart", []).filter((i) => byId(i.id)),
-    wish: read("ayu_wish", []),
+    wish: [...new Set(read("ayu_wish", []).filter((id) => byId(id)).map(wishId))],
     coupon: read("ayu_coupon", ""),
     session: read("ayu_session", null),
     users: read("ayu_users", {}),
@@ -138,10 +141,11 @@ export function StoreProvider({ children }) {
       clearCart() {
         update("cart", "ayu_cart", []);
       },
-      isWished: (id) => data.wish.includes(id),
-      toggleWish(id) {
+      isWished: (id) => data.wish.includes(wishId(id)),
+      toggleWish(anyId) {
+        const id = wishId(anyId);
         const on = !data.wish.includes(id);
-        update("wish", "ayu_wish", (w) => (on ? [...w, id] : w.filter((x) => x !== id)));
+        update("wish", "ayu_wish", (w) => (on ? [...w, id] : w.filter((x) => wishId(x) !== id)));
         return on;
       },
       setCoupon(code) {
