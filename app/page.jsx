@@ -73,7 +73,7 @@ export default function Home() {
             <Ornament />
             <p>Every herb we use carries centuries of history. Read their stories or listen to them told aloud.</p>
           </div>
-          <div className="ing-grid">
+          <div className="ing-grid six">
             {spotlight.map((k) => (
               <Link key={k} className="ing-tile reveal" href={`/herbs/${k}`}>
                 <LeafBadge id={k} />

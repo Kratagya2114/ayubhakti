@@ -38,7 +38,7 @@ export default async function HerbPage({ params }) {
         <h1>{g.name}</h1>
         <p style={{ fontFamily: "var(--serif)", fontStyle: "italic", fontSize: "1.3rem" }}>{g.latin} · {g.part}</p>
         {g.photo && (
-          <p style={{ fontSize: ".78rem", color: "var(--muted)", margin: "6px 0 0" }}>
+          <p style={{ fontSize: ".78rem", color: "var(--muted)", margin: "6px auto 0" }}>
             Photo: <a className="link" href={g.photo.source} target="_blank" rel="noopener noreferrer">{g.photo.by}</a>
             {" · "}{g.photo.license} · Wikimedia Commons
           </p>

@@ -421,8 +421,8 @@ export function OrderView({ id }) {
             </div>
           </div>
         </div>
-        <p style={{ marginTop: 30 }}>
-          <Link className="btn btn-primary" href="/shop">Continue shopping</Link>{" "}
+        <p style={{ marginTop: 30, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
+          <Link className="btn btn-primary" href="/shop">Continue shopping</Link>
           <Link className="btn btn-ghost" href="/account">My orders</Link>
         </p>
       </section>
