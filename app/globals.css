@@ -164,20 +164,23 @@ p { margin: 0 0 1em; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; overflow: hidden; padding: 80px 0 40px; }
-.hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
-.hero h1 em { font-style: italic; color: var(--maroon); }
-.hero .lead { font-size: 1.15rem; color: var(--ink-soft); max-width: 540px; }
+/* Fills the screen below the 77px sticky header; svh so a phone's address bar never cuts it off. */
+.hero { isolation: isolate; display: grid; align-items: center; min-height: calc(100vh - 77px); min-height: calc(100svh - 77px); padding: 56px 0; }
+.hero-video { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.hero-video::-webkit-media-controls-start-playback-button { display: none !important; } /* iPhone low-power mode draws its own over the text */
+.hero::before { opacity: 1; background: linear-gradient(90deg, rgba(19, 36, 26, .86), rgba(19, 36, 26, .72) 50%, rgba(19, 36, 26, .15)); }
+.hero-pause { position: absolute; right: 20px; bottom: 20px; background: rgba(19, 36, 26, .6); }
+.hero .container { width: 100%; }
+.hero .eyebrow { color: #f6e7c0; }
+.hero h1 { max-width: 640px; }
+.hero h1 em { font-style: italic; color: var(--gold-2); }
+.hero .lead { font-size: 1.15rem; color: #f3e6c4; max-width: 540px; }
 .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin: 28px 0 34px; }
 .hero-stats { display: flex; gap: 34px; flex-wrap: wrap; }
-.hero-stats div b { display: block; font-family: var(--serif); font-size: 2rem; color: var(--maroon); line-height: 1; }
-.hero-stats div span { font-size: .82rem; color: var(--muted); letter-spacing: .04em; }
-.hero-art { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
-img.pa, .hero-product img { height: auto; display: block; }
-.hero-product img { width: 100%; }
-.hero-art .hero-product { position: relative; width: 80%; filter: drop-shadow(0 30px 30px rgba(42, 28, 16, .35)); animation: float 6s ease-in-out infinite; }
+.hero-stats div b { display: block; font-family: var(--serif); font-size: 2rem; color: var(--gold-2); line-height: 1; }
+.hero-stats div span { font-size: .82rem; color: #f3e6c4; letter-spacing: .04em; }
+img.pa { height: auto; display: block; }
 @keyframes float { 50% { transform: translateY(-12px); } }
-.hero-sanskrit { position: absolute; right: -10px; top: 10px; font-family: var(--deva); font-size: 9rem; color: rgba(184, 137, 43, .09); line-height: 1; pointer-events: none; }
 
 /* ---------- Product cards ---------- */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 26px; }
@@ -492,8 +495,8 @@ select.input, .field select {
   .nav.open { display: flex; }
   .nav a { padding: 12px 0; border-bottom: 1px solid rgba(217, 171, 74, .15); }
   .menu-btn { display: grid; }
-  .hero-grid, .pd, .cols, .two-col { grid-template-columns: 1fr; }
-  .hero-art { max-width: 420px; width: 100%; margin: 0 auto; order: -1; }
+  .hero::before { background: linear-gradient(rgba(19, 36, 26, .7), rgba(19, 36, 26, .8)); }
+  .pd, .cols, .two-col { grid-template-columns: 1fr; }
   .pd-art { position: relative; top: 0; }
   .branches { grid-template-columns: repeat(2, 1fr); }
   .quotes, .doshas { grid-template-columns: 1fr; }
@@ -522,7 +525,12 @@ select.input, .field select {
   .card-off { right: auto; left: 12px; top: 40px; }
   .ing-head { padding: 14px; gap: 12px; }
   .ing-amt { display: none; }
-  .hero-sanskrit { font-size: 5rem; }
+  .hero { padding: 28px 0 64px; } /* text fits the first screen, with room for the pause button below it */
+  .hero .lead { font-size: 1.05rem; }
+  .hero-cta { gap: 10px; margin: 22px 0 26px; }
+  .hero-cta .btn { padding: 12px 15px; font-size: .85rem; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px; }
+  .hero-stats div span { font-size: .75rem; }
   .tbl { font-size: .8rem; }
   .shop-tools { width: 100%; }
   .shop-tools select { flex: 1 1 0; min-width: 0; width: 100%; }
@@ -550,6 +558,7 @@ select.input, .field select {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .reveal { opacity: 1; transform: none; }
+  .hero-pause { display: none; } /* the video's only source skips these visitors, so it stays a still image */
 }
 
 /* Next.js shell: intro is hidden (not removed) once seen */

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { D, ING, byId, onePerGroup } from "@/lib/utils";
-import { LeafBadge, Ornament, ProductArt } from "@/components/art";
+import { LeafBadge, Ornament } from "@/components/art";
+import HeroVideo from "@/components/HeroVideo";
 import { ProductGrid } from "@/components/shop";
 import Timeline from "@/components/Timeline";
 
@@ -15,29 +16,23 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero">
-        <div className="container hero-grid">
-          <div>
-            <span className="eyebrow">Classical Ayurveda · Since the Samhitas</span>
-            <h1>Ancient wisdom, <em>faithfully</em> preserved.</h1>
-            <p className="lead">
-              Ayubhakti formulas are made exactly as the great physicians Charaka, Sushruta and Vagbhata recorded them,
-              with pure herbs and honest sourcing.
-            </p>
-            <div className="hero-cta">
-              <Link className="btn btn-primary" href="/shop">Shop the collection</Link>
-            </div>
-            <div className="hero-stats">
-              <div><b>{products.length}</b><span>Classical formulas</span></div>
-              <div><b>{Object.keys(ING).length}</b><span>Heritage herbs</span></div>
-              <div><b>2,000+</b><span>Years of tradition</span></div>
-            </div>
+      <section className="hero dark">
+        <HeroVideo />
+        <div className="container">
+          <span className="eyebrow">Classical Ayurveda · Since the Samhitas</span>
+          <h1>Ancient wisdom, <em>faithfully</em> preserved.</h1>
+          <p className="lead">
+            Ayubhakti formulas are made exactly as the great physicians Charaka, Sushruta and Vagbhata recorded them,
+            with pure herbs and honest sourcing.
+          </p>
+          <div className="hero-cta">
+            <Link className="btn btn-gold" href="/shop">Shop the collection</Link>
+            <Link className="btn btn-light" href={`/product/${hero.slug}`}>See {hero.group || hero.name}</Link>
           </div>
-          <div className="hero-art">
-            <span className="hero-sanskrit">आयु</span>
-            <Link href={`/product/${hero.slug}`} className="hero-product" aria-label={hero.name}>
-              <ProductArt p={hero} className="" />
-            </Link>
+          <div className="hero-stats">
+            <div><b>{products.length}</b><span>Classical formulas</span></div>
+            <div><b>{Object.keys(ING).length}</b><span>Heritage herbs</span></div>
+            <div><b>2,000+</b><span>Years of tradition</span></div>
           </div>
         </div>
       </section>
