@@ -74,18 +74,3 @@ export const LotusIcon = () => (
   </svg>
 );
 
-export function LogoMark({ full = true }) {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="none" stroke="#d9ab4a" strokeWidth="1.5" />
-      <g fill="#d9ab4a">
-        <path d="M32 14c5 7 6 14 0 24-6-10-5-17 0-24z" />
-        <path d="M18 24c8 2 13 7 14 14-8 0-13-5-14-14z" opacity=".85" />
-        <path d="M46 24c-8 2-13 7-14 14 8 0 13-5 14-14z" opacity=".85" />
-        {full && <path d="M12 36c8-1 15 2 20 6-7 3-15 2-20-6z" opacity=".65" />}
-        {full && <path d="M52 36c-8-1-15 2-20 6 7 3 15 2 20-6z" opacity=".65" />}
-      </g>
-      {full && <path d="M20 47h24" stroke="#d9ab4a" strokeWidth="1.5" strokeLinecap="round" />}
-    </svg>
-  );
-}

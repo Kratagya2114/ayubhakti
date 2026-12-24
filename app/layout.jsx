@@ -8,23 +8,19 @@ import {
   HashRedirect,
   Header,
   Intro,
-  LogoText,
+  Logo,
   NewsletterForm,
   RevealObserver,
   SearchOverlay,
   Toasts,
 } from "@/components/chrome";
-import { LogoMark } from "@/components/icons";
-
-const favicon =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231d3527'/%3E%3Cpath d='M32 14c5 7 6 14 0 24-6-10-5-17 0-24z' fill='%23d9ab4a'/%3E%3Cpath d='M18 24c8 2 13 7 14 14-8 0-13-5-14-14zM46 24c-8 2-13 7-14 14 8 0 13-5 14-14z' fill='%23d9ab4a' opacity='.8'/%3E%3C/svg%3E";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Ayubhakti · Classical Ayurveda", template: "%s · Ayubhakti" },
   description:
     "Ayubhakti: classical Ayurvedic remedies made as the ancient texts prescribe.",
-  icons: { icon: favicon },
+  icons: { icon: "/icon.svg" },
   openGraph: { siteName: "Ayubhakti", type: "website", locale: "en_IN" },
 };
 
@@ -44,8 +40,7 @@ function Footer() {
         <div className="foot-grid">
           <div>
             <Link href="/" className="logo">
-              <LogoMark full={false} />
-              <LogoText />
+              <Logo />
             </Link>
             <p style={{ fontSize: ".9rem" }}>
               Devotion to life. Classical Ayurvedic remedies, prepared as the ancient physicians prescribed.

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { D, ING, S, inr, onePerGroup, priceLabel, productHaystack, totals } from "@/lib/utils";
 import { useStore } from "./StoreProvider";
 import { LeafBadge, ProductArt } from "./art";
-import { CartIcon, CloseIcon, HeartIcon, LeafIcon, LogoMark, MenuIcon, SearchIcon, UserIcon } from "./icons";
+import { CartIcon, CloseIcon, HeartIcon, LeafIcon, MenuIcon, SearchIcon, UserIcon } from "./icons";
 import { CartLine, FreeShipBar } from "./shop";
 
 const NAV = [
@@ -15,12 +15,7 @@ const NAV = [
   ["/heritage", "Heritage"],
 ];
 
-export const LogoText = () => (
-  <span className="logo-text">
-    <b>Ayubhakti</b>
-    <span>आयुभक्ति</span>
-  </span>
-);
+export const Logo = () => <img src="/logo.svg" alt="Aayu Bhakti" width={381} height={309} />;
 
 export function Header() {
   const st = useStore();
@@ -31,8 +26,7 @@ export function Header() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="logo" aria-label="Ayubhakti home">
-          <LogoMark />
-          <LogoText />
+          <Logo />
         </Link>
         <nav className={`nav${st.navOpen ? " open" : ""}`} aria-label="Main">
           {NAV.map(([href, label]) => (
