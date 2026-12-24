@@ -212,7 +212,7 @@ export function Intro() {
       seen = !!sessionStorage.getItem("ayu_intro");
     } catch { /* ignore */ }
     if (seen) return setPhase("gone");
-    const id = setTimeout(() => hide(), 6500);
+    const id = setTimeout(() => hide(), 10000); // long enough to read the two-line verse
     return () => clearTimeout(id);
   }, []);
   function hide() {
@@ -240,9 +240,12 @@ export function Intro() {
           <path d="M12 56h76" stroke="#d9ab4a" strokeWidth="3" strokeLinecap="round" />
           <path d="M36 84h28l-6 12H42z" fill="#8a4a1f" />
         </svg>
-        <p className="shloka">सर्वे सन्तु निरामयाः</p>
-        <p className="translit">Sarve santu nirāmayāḥ</p>
-        <p className="meaning">“May all be free from illness.”</p>
+        <p className="shloka" lang="sa">
+          हिताहितं सुखं दुःखं आयुस्तस्य हिताहितं&nbsp;।<br />
+          मानं च तच्च यत्रोक्तम् आयुर्वेद स उच्यते&nbsp;॥
+        </p>
+        <p className="translit">Hitāhitaṃ sukhaṃ duḥkhaṃ āyustasya hitāhitaṃ, mānaṃ ca tacca yatroktam āyurveda sa ucyate</p>
+        <p className="meaning">“Ayurveda is the knowledge of what is good and harmful for life, what makes life happy or unhappy, and the measure of life itself.” (Charaka Samhita)</p>
         <div className="brand">AYUBHAKTI</div>
         <button className="btn btn-light enter" onClick={hide}>Enter the store</button>
       </div>
