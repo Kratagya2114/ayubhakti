@@ -27,7 +27,7 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1d3527",
+  themeColor: "#fbf5e6",
 };
 
 // Hides the opening ceremony before first paint for visitors who already saw it this session.
