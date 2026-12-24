@@ -506,7 +506,8 @@ select.input, .field select {
   .nav { display: none; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--parchment); padding: 8px 20px 20px; margin: 0; border-bottom: 1px solid rgba(217, 171, 74, .3); }
   .nav.open { display: flex; }
   .nav a { padding: 12px 0; border-bottom: 1px solid rgba(217, 171, 74, .15); }
-  .menu-btn { display: grid; }
+  .menu-btn { display: grid; order: 2; }
+  .header-actions [aria-label="Account"] { order: 1; } /* compact header: search, cart, profile, menu */
   .hero::before { background: linear-gradient(rgba(19, 36, 26, .7), rgba(19, 36, 26, .8)); }
   .pd, .cols, .two-col { grid-template-columns: 1fr; }
   .pd-art { position: relative; top: 0; }
