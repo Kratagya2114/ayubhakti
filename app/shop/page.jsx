@@ -2,7 +2,7 @@ import ShopClient from "./ShopClient";
 
 export const metadata = {
   title: "Shop",
-  description: "All Ayubhakti remedies: Rasayana, Churna, Vati, drops and resins.",
+  description: "All Ayubhakti remedies: syrups, churna, oils and balms.",
   alternates: { canonical: "/shop" },
 };
 

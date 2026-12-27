@@ -59,9 +59,9 @@ Edit only `lib/data.js`.
    {
      id: "p1", slug: "ashwagandha-bala-rasayana",   // slug = the URL
      name: "…", sanskritName: "…",
-     category: "Rasayana",                          // must be in `categories`
+     category: "Rasayana",                          // becomes a shop filter
      form: "bottle",                                // bottle | jar | dropper (pack drawing)
-     concerns: ["Stress", "Vitality"],              // must be in `concerns`
+     concerns: ["Stress", "Vitality"],              // become shop filters
      price: 649, mrp: 799, size: "60 capsules",
      rating: 4.8, reviews: 412, stock: 34,
      color: "#7a2a1d",                              // pack colour

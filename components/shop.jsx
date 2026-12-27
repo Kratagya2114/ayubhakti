@@ -108,9 +108,10 @@ export function FreeShipBar({ sub }) {
 }
 
 export function SummaryRows({ t, withTotal = true }) {
+  const saved = t.mrp - t.total + t.shipping + t.cod;
   return (
     <>
-      <div className="sum-row"><span>MRP total</span><span><s>{inr(t.mrp)}</s></span></div>
+      {t.mrp > t.sub && <div className="sum-row"><span>MRP total</span><span><s>{inr(t.mrp)}</s></span></div>}
       <div className="sum-row"><span>Subtotal</span><b>{inr(t.sub)}</b></div>
       {t.disc > 0 && (
         <div className="sum-row">
@@ -124,7 +125,7 @@ export function SummaryRows({ t, withTotal = true }) {
       </div>
       {t.cod > 0 && <div className="sum-row"><span>Cash on delivery fee</span><span>{inr(t.cod)}</span></div>}
       {withTotal && <div className="sum-row total"><span>Total</span><span>{inr(t.total)}</span></div>}
-      <div className="sum-row"><span /><span className="green">You save {inr(t.mrp - t.total + t.shipping + t.cod)}</span></div>
+      {saved > 0 && <div className="sum-row"><span /><span className="green">You save {inr(saved)}</span></div>}
     </>
   );
 }

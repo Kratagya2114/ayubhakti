@@ -163,7 +163,7 @@ export function SearchOverlay() {
           />
         </form>
         <div className="search-res">
-          {!t && <p>Search remedies, herbs or concerns: try “sleep”, “Triphala” or “joints”.</p>}
+          {!t && <p>Search remedies, herbs or concerns: try “sleep”, “Triphala” or “cough”.</p>}
           {ps.map((p) => (
             <Link key={p.id} href={`/product/${p.slug}`} onClick={close}>
               <span className="li-art"><ProductArt p={p} className="" /></span>
@@ -197,7 +197,7 @@ export function Toasts() {
   );
 }
 
-/** Opening "diya" ceremony, shown once per visit. */
+/** Opening verse screen, shown once per visit. */
 export function Intro() {
   const [phase, setPhase] = useState("show"); // show | hiding | gone
   useEffect(() => {
@@ -220,20 +220,8 @@ export function Intro() {
   return (
     <div className={`intro${phase === "hiding" ? " hide" : ""}`} id="intro" role="dialog" aria-label="Welcome to Ayubhakti">
       <div className="intro-inner">
-        <svg className="diya" viewBox="0 0 100 110" aria-hidden="true">
-          <defs>
-            <radialGradient id="glow">
-              <stop offset="0" stopColor="#ffd27a" stopOpacity=".85" />
-              <stop offset="1" stopColor="#ffd27a" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="50" cy="36" r="36" fill="url(#glow)" />
-          <path className="flame" d="M50 10c8 12 10 21 0 36-10-15-8-24 0-36z" fill="#ffb347" />
-          <path className="flame" d="M50 24c4 7 5 12 0 20-5-8-4-13 0-20z" fill="#fff3c4" />
-          <path d="M12 56c10 24 66 24 76 0z" fill="#b8692b" />
-          <path d="M12 56h76" stroke="#d9ab4a" strokeWidth="3" strokeLinecap="round" />
-          <path d="M36 84h28l-6 12H42z" fill="#8a4a1f" />
-        </svg>
+        {/* logo.svg with cream lettering, for the dark screen */}
+        <img className="intro-logo" src="/logo-light.svg" alt="Aayu Bhakti" width={381} height={309} />
         <p className="shloka" lang="sa">
           हिताहितं सुखं दुःखं आयुस्तस्य हिताहितं&nbsp;।<br />
           मानं च तच्च यत्रोक्तम् आयुर्वेद स उच्यते&nbsp;॥

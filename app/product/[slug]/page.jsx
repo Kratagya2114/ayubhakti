@@ -5,6 +5,8 @@ import { ProductArt } from "@/components/art";
 import { LeafIcon, ReturnIcon, ScrollIcon, TruckIcon } from "@/components/icons";
 import { StoryManuscript } from "@/components/narration";
 import { BuyBox, IngredientList, ProductGrid } from "@/components/shop";
+import VoiceNote from "@/components/VoiceNote";
+import { VOICE } from "@/lib/voice";
 
 const DEFAULT_CLAIMS = ["No synthetic colours", "No artificial preservatives", "No hidden fillers", "100% vegetarian"];
 
@@ -63,6 +65,7 @@ export default async function ProductPage({ params }) {
           {p.sanskritName && <div className="pd-sk">{p.sanskritName}</div>}
           <h1>{p.name}</h1>
           {p.rating && <div className="stars">{stars(p.rating)}<small>{p.rating} · {p.reviews} reviews</small></div>}
+          {VOICE[p.voice] && <VoiceNote key={p.voice} id={p.voice} text={VOICE[p.voice]} />}
           <div className="pd-price">
             <b>{inr(p.price)}</b>
             {o > 0 ? <s>MRP {inr(p.mrp)}</s> : <small style={{ color: "var(--muted)" }}>MRP, inclusive of all taxes</small>}

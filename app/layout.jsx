@@ -52,9 +52,9 @@ function Footer() {
           <div>
             <h4>Shop</h4>
             <Link href="/shop">All remedies</Link>
-            <Link href="/shop?cat=Rasayana">Rasayana</Link>
+            <Link href="/shop?cat=Syrup">Syrup</Link>
             <Link href="/shop?cat=Churna">Churna</Link>
-            <Link href="/shop?cat=Vati">Vati</Link>
+            <Link href="/shop?cat=Balm">Balm</Link>
             <Link href="/wishlist">Wishlist</Link>
           </div>
           <div>

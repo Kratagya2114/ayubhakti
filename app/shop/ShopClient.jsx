@@ -5,8 +5,17 @@ import { D, onePerGroup, productHaystack } from "@/lib/utils";
 import { LeafIcon } from "@/components/icons";
 import { ProductCard } from "@/components/shop";
 
+// Derived from the products so a filter can never be empty.
+const categories = [...new Set(D.products.map((p) => p.category))];
+const concerns = [...new Set(D.products.flatMap((p) => p.concerns))];
+
 export default function ShopClient({ initial }) {
-  const [f, setF] = useState(initial);
+  // Old links can name a filter no product has any more: ignore it instead of showing an empty page.
+  const [f, setF] = useState({
+    ...initial,
+    cat: categories.includes(initial.cat) ? initial.cat : "",
+    concern: concerns.includes(initial.concern) ? initial.concern : "",
+  });
   const set = (patch) => setF((s) => ({ ...s, ...patch }));
 
   const list = useMemo(() => {
@@ -19,7 +28,6 @@ export default function ShopClient({ initial }) {
     ));
     if (f.sort === "low") ps.sort((a, b) => a.price - b.price);
     else if (f.sort === "high") ps.sort((a, b) => b.price - a.price);
-    else if (f.sort === "rating") ps.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     else ps.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     return ps;
   }, [f]);
@@ -36,7 +44,7 @@ export default function ShopClient({ initial }) {
     <section className="container" style={{ paddingBottom: 80 }}>
       <div className="shop-bar">
         <div className="chips">
-          {["", ...D.categories].map((c) => (
+          {["", ...categories].map((c) => (
             <button key={c || "all"} className={`chip${f.cat === c ? " on" : ""}`} onClick={() => set({ cat: c })}>
               {c || "All"}
             </button>
@@ -45,11 +53,10 @@ export default function ShopClient({ initial }) {
         <div className="shop-tools">
           <select className="input" aria-label="Filter by concern" value={f.concern} onChange={(e) => set({ concern: e.target.value })}>
             <option value="">All concerns</option>
-            {D.concerns.map((c) => <option key={c}>{c}</option>)}
+            {concerns.map((c) => <option key={c}>{c}</option>)}
           </select>
           <select className="input" aria-label="Sort" value={f.sort} onChange={(e) => set({ sort: e.target.value })}>
             <option value="featured">Featured</option>
-            <option value="rating">Top rated</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>
           </select>
