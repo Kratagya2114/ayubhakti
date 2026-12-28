@@ -36,6 +36,7 @@ export function Header() {
             </Link>
           ))}
           <Link href="/wishlist" className="show-xs">Wishlist</Link>
+          {st.user?.role === "admin" && <Link href="/admin" className={path.startsWith("/admin") ? "active" : undefined}>Admin</Link>}
         </nav>
         <div className="header-actions">
           <button className="icon-btn" aria-label="Search" onClick={() => st.setSearchOpen(true)}>
