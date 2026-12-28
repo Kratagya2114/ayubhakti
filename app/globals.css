@@ -598,3 +598,19 @@ select.input, .field select {
 .voice-note { margin: 16px 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(239, 227, 198, .7); }
 .voice-note summary { margin-top: 10px; cursor: pointer; font-size: .85rem; font-weight: 700; }
 .voice-note details p { margin: 8px 0 0; font-size: .95rem; line-height: 1.7; }
+
+/* ---------- Admin ---------- */
+.admin-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.admin-tile { border: 1px solid var(--line); border-radius: var(--radius); background: #fbf5e6; padding: 16px 18px; }
+.admin-tile b { display: block; font-family: var(--serif); font-size: 1.7rem; }
+.admin-tile span { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.admin-tabs { margin-bottom: 22px; }
+.admin-scroll { overflow-x: auto; }
+.admin-scroll .tbl td { vertical-align: middle; }
+.admin-num { width: 96px; padding: 8px 10px; }
+.admin-row-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.admin-muted { color: var(--muted); font-size: .85rem; }
+.admin-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px; }
+.admin-form .field { margin: 0; }
+.status.warn { background: rgba(184, 137, 43, .16); color: #8a6420; }
+.status.off { background: rgba(163, 52, 31, .12); color: var(--danger); }

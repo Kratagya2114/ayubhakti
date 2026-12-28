@@ -203,6 +203,7 @@ export function StoreProvider({ catalog: initialCatalog, children }) {
       ordersFailed,
       loadOrders,
       refreshCatalog,
+      authed, // signed-in calls to the backend (used by the admin page)
       toasts,
       cartCount: cart.reduce((n, i) => n + i.qty, 0),
       totals: (opts) => totals(cart, data.coupon, settings, opts),
