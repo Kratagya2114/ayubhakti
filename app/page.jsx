@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { D, ING, byId, onePerGroup } from "@/lib/utils";
+import { getCatalog } from "@/lib/catalog";
+import { ING, onePerGroup } from "@/lib/utils";
 import { LeafBadge, Ornament } from "@/components/art";
 import HeroVideo from "@/components/HeroVideo";
 import { ProductGrid } from "@/components/shop";
@@ -7,11 +8,12 @@ import Timeline from "@/components/Timeline";
 
 const SPOTLIGHT = ["ashwagandha", "amalaki", "brahmi", "haritaki", "guduchi", "shilajit"];
 
-export default function Home() {
-  const products = onePerGroup(D.products);
+export default async function Home() {
+  const { products: all } = await getCatalog();
+  const products = onePerGroup(all);
   const picked = products.filter((p) => p.featured);
   const featured = picked.length ? picked : products.slice(0, 4);
-  const hero = byId("p17") || D.products[0]; // Ashoka Cordial 450 ml, the flagship
+  const hero = all.find((p) => p.slug === "ashoka-cordial-450ml") || all[0]; // the flagship
   const spotlight = SPOTLIGHT.filter((k) => ING[k]);
 
   return (
@@ -27,7 +29,7 @@ export default function Home() {
           </p>
           <div className="hero-cta">
             <Link className="btn btn-gold" href="/shop">Shop the collection</Link>
-            <Link className="btn btn-light" href={`/product/${hero.slug}`}>See {hero.group || hero.name}</Link>
+            {hero && <Link className="btn btn-light" href={`/product/${hero.slug}`}>See {hero.group || hero.name}</Link>}
           </div>
           <div className="hero-stats">
             <div><b>{products.length}</b><span>Classical formulas</span></div>

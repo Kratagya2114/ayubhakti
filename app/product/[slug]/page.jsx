@@ -1,21 +1,24 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { D, S, SITE_URL, bySlug, inr, off, relatedProducts, stars, variants } from "@/lib/utils";
+import { getCatalog } from "@/lib/catalog";
+import { S, SITE_URL, inr, relatedProducts, stars, variants } from "@/lib/utils";
 import { ProductArt } from "@/components/art";
 import { LeafIcon, ReturnIcon, ScrollIcon, TruckIcon } from "@/components/icons";
 import { StoryManuscript } from "@/components/narration";
-import { BuyBox, IngredientList, ProductGrid } from "@/components/shop";
+import { BuyBox, IngredientList, ProductGrid, ProductPrice } from "@/components/shop";
 import VoiceNote from "@/components/VoiceNote";
 import { VOICE } from "@/lib/voice";
 
 const DEFAULT_CLAIMS = ["No synthetic colours", "No artificial preservatives", "No hidden fillers", "100% vegetarian"];
 
-export function generateStaticParams() {
-  return D.products.map((p) => ({ slug: p.slug }));
+const bySlug = (products, slug) => products.find((p) => p.slug === slug);
+
+export async function generateStaticParams() {
+  return (await getCatalog()).products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }) {
-  const p = bySlug((await params).slug);
+  const p = bySlug((await getCatalog()).products, (await params).slug);
   if (!p) return {};
   return {
     title: p.name,
@@ -26,10 +29,10 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProductPage({ params }) {
-  const p = bySlug((await params).slug);
+  const { products, settings } = await getCatalog();
+  const p = bySlug(products, (await params).slug);
   if (!p) notFound();
-  const o = off(p);
-  const vs = variants(p);
+  const vs = variants(p, products);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -38,7 +41,7 @@ export default async function ProductPage({ params }) {
     alternateName: p.sanskritName,
     description: p.short,
     category: p.category,
-    sku: p.id,
+    sku: p.slug,
     brand: { "@type": "Brand", name: S.name },
     ...(p.rating && { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviews } }),
     offers: {
@@ -52,7 +55,7 @@ export default async function ProductPage({ params }) {
 
   return (
     <section className="container">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <div className="pd">
         <div className="pd-art">
           <ProductArt p={p} />
@@ -66,11 +69,7 @@ export default async function ProductPage({ params }) {
           <h1>{p.name}</h1>
           {p.rating && <div className="stars">{stars(p.rating)}<small>{p.rating} · {p.reviews} reviews</small></div>}
           {VOICE[p.voice] && <VoiceNote key={p.voice} id={p.voice} text={VOICE[p.voice]} />}
-          <div className="pd-price">
-            <b>{inr(p.price)}</b>
-            {o > 0 ? <s>MRP {inr(p.mrp)}</s> : <small style={{ color: "var(--muted)" }}>MRP, inclusive of all taxes</small>}
-            {o > 0 && <span className="save">Save {o}%</span>}
-          </div>
+          <ProductPrice p={p} />
           <p style={{ color: "var(--ink-soft)", fontSize: "1.05rem" }}>{p.short}</p>
           {p.hindi && <p className="deva" style={{ color: "var(--ink-soft)" }}>{p.hindi}</p>}
           <div className="pd-meta">
@@ -92,7 +91,7 @@ export default async function ProductPage({ params }) {
           <BuyBox p={p} />
           <div className="pd-assure">
             {p.classical && <div><ScrollIcon /><span>Classical formula</span></div>}
-            <div><TruckIcon /><span>Free shipping over {inr(S.freeShippingAbove)}</span></div>
+            <div><TruckIcon /><span>Free shipping over {inr(settings.freeShippingAbove)}</span></div>
             <div><ReturnIcon /><span>Easy 7-day returns</span></div>
           </div>
           {p.story && <StoryManuscript text={p.story} />}
@@ -151,7 +150,7 @@ export default async function ProductPage({ params }) {
             <span className="eyebrow">Complete the ritual</span>
             <h2>You may also like</h2>
           </div>
-          <ProductGrid products={relatedProducts(p)} />
+          <ProductGrid products={relatedProducts(p, products)} />
         </div>
         <p className="disclaimer">
           These statements are based on classical Ayurvedic texts and tradition. This product is not intended to

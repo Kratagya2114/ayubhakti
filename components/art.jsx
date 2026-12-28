@@ -41,7 +41,7 @@ export function ProductArt({ p, className = "pa" }) {
     return (
       <Image
         className={className || undefined}
-        src={`/products/${p.image}`}
+        src={p.image}
         alt={`${p.name} pack`}
         width={800}
         height={960}
