@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { D, ING } from "@/lib/utils";
+import { getCatalog } from "@/lib/catalog";
+import { ING } from "@/lib/utils";
 import { LeafBadge } from "@/components/art";
 import { LeafIcon, ScrollIcon } from "@/components/icons";
 import { NarratorControls, Sentences } from "@/components/narration";
@@ -25,7 +26,8 @@ export default async function HerbPage({ params }) {
   const { id } = await params;
   const g = ING[id];
   if (!g) notFound();
-  const found = D.products.filter((p) => p.ingredients.some(([i]) => i === id));
+  const { products } = await getCatalog();
+  const found = products.filter((p) => p.ingredients.some(([i]) => i === id));
 
   return (
     <>

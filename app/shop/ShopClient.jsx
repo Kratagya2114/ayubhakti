@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { D, onePerGroup, productHaystack } from "@/lib/utils";
+import { onePerGroup, productHaystack } from "@/lib/utils";
 import { LeafIcon } from "@/components/icons";
 import { ProductCard } from "@/components/shop";
-
-// Derived from the products so a filter can never be empty.
-const categories = [...new Set(D.products.map((p) => p.category))];
-const concerns = [...new Set(D.products.flatMap((p) => p.concerns))];
+import { useStore } from "@/components/StoreProvider";
 
 export default function ShopClient({ initial }) {
+  const { products } = useStore();
+  // Derived from the products so a filter can never be empty.
+  const categories = [...new Set(products.map((p) => p.category))];
+  const concerns = [...new Set(products.flatMap((p) => p.concerns))];
   // Old links can name a filter no product has any more: ignore it instead of showing an empty page.
   const [f, setF] = useState({
     ...initial,
@@ -20,7 +21,7 @@ export default function ShopClient({ initial }) {
 
   const list = useMemo(() => {
     const term = f.q.toLowerCase();
-    const ps = onePerGroup(D.products.filter(
+    const ps = onePerGroup(products.filter(
       (p) =>
         (!f.cat || p.category === f.cat) &&
         (!f.concern || p.concerns.includes(f.concern)) &&
@@ -30,7 +31,7 @@ export default function ShopClient({ initial }) {
     else if (f.sort === "high") ps.sort((a, b) => b.price - a.price);
     else ps.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     return ps;
-  }, [f]);
+  }, [f, products]);
 
   // Keep the URL shareable without a server round trip.
   useEffect(() => {

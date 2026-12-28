@@ -1,5 +1,6 @@
 import "./globals.css";
 import Link from "next/link";
+import { getCatalog } from "@/lib/catalog";
 import { S, SITE_URL } from "@/lib/utils";
 import { StoreProvider } from "@/components/StoreProvider";
 import {
@@ -81,7 +82,8 @@ function Footer() {
   );
 }
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const catalog = await getCatalog();
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -95,7 +97,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
-        <StoreProvider>
+        <StoreProvider catalog={catalog}>
           <Intro />
           <DemoRibbon />
           <Header />

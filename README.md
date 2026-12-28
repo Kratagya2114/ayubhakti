@@ -10,14 +10,22 @@ Product structured data, a sitemap and robots.txt.
 
 ## Run it locally
 
+Start the backend first (see [its README](https://github.com/Infincode08/Ayubhakti-project-/tree/main/ayubhakti-backend)), then:
+
 ```bash
 npm install
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL = the backend's address
 npm run dev                  # http://localhost:5173
-npm run build && npm start   # production build
+npm run build && npm start   # production build (the backend must be running while it builds)
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` (e.g. `https://ayubhakti.in`) when deploying so the
-sitemap and canonical links use your real domain.
+## Deploy on Vercel
+
+Every push to `main` deploys automatically.
+`.env.production` already holds the live backend and website addresses. If either changes:
+
+- update `.env.production` and push, and
+- set `CORS_ORIGIN` on the backend (Render) to the website's address, or browsers will block its requests.
 
 ## Pages
 
@@ -37,7 +45,9 @@ Old links like `/#/product/x` from the previous site are redirected to the new U
 
 | File | What it holds |
 |---|---|
-| `lib/data.js` | **All content**: products, herb histories, licences |
+| `lib/data.js` | Company details, licences and herb histories (products come from the backend) |
+| `lib/api.js` | Calls to the backend from the browser |
+| `lib/catalog.js` | Products and prices for pre-rendered pages, refreshed every minute |
 | `lib/utils.js` | Price formatting, totals, lookups, the history timeline |
 | `lib/narrator.js` | Text-to-speech narration shared by every "Listen" button |
 | `app/` | One folder per route (`page.jsx`), plus `layout.jsx`, `sitemap.js`, `robots.js` |
@@ -50,54 +60,27 @@ Old links like `/#/product/x` from the previous site are redirected to the new U
 | `components/art.jsx` | Drawn product packs, ornaments |
 | `legacy/` | The original plain HTML/CSS/JS version, for reference |
 
-## Replacing the demo products with your real ones
+## Changing content
 
-Edit only `lib/data.js`.
-
-1. **Products**: each entry in `products` looks like this:
-   ```js
-   {
-     id: "p1", slug: "ashwagandha-bala-rasayana",   // slug = the URL
-     name: "…", sanskritName: "…",
-     category: "Rasayana",                          // becomes a shop filter
-     form: "bottle",                                // bottle | jar | dropper (pack drawing)
-     concerns: ["Stress", "Vitality"],              // become shop filters
-     price: 649, mrp: 799, size: "60 capsules",
-     rating: 4.8, reviews: 412, stock: 34,
-     color: "#7a2a1d",                              // pack colour
-     featured: true,                                // show on home page
-     ingredients: [["ashwagandha", "400 mg"], …],   // keys from `ingredients`
-     short: "One-line summary",
-     story: `The text that types itself and is read aloud`,
-     howToUse: "…",
-     classical: { ref: "Charaka Samhita · …", note: "…" },
-   }
-   ```
-2. **New herbs**: add them to `ingredients` with their history paragraphs and timeline.
-3. **Company details**: fill in licence numbers, phone, email and address in `site`,
-   then set `demoMode: false` to remove the demo ribbon.
-4. **Real product photos**: set `image: "file.webp"` (a file in `public/products/`, 800×960 transparent WebP)
-   and `ProductArt` shows it; products without `image` still get the drawn pack.
-5. **Brochure-style products** (see `brochure()` in `lib/data.js`): `composition: { per, items: [[name, qty], …] }`,
-   `type`, `hindi`, `claims`. `rating`, `reviews`, `story`, `classical` and `sanskritName` are optional;
-   the page hides the matching sections (reviews, story, classical reference) when they are missing.
-6. **Sizes and flavours**: add one product per size, cheapest first, all with the same `group: "Ashoka Cordial"`.
-   Listings show the group once and the product page shows a picker. `option` overrides the picker label
-   (default: `size`) and `optionType: "Flavour"` its title (default: "Size").
+- **Products, prices, coupons, delivery charges**: in the backend, see "Changing products" in [its README](https://github.com/Infincode08/Ayubhakti-project-/tree/main/ayubhakti-backend).
+  A new product photo goes in `public/products/` (800×960 transparent WebP), and the product's
+  `image` is then `"/products/file.webp"`.
+- **New herbs**: add them to `ingredients` in `lib/data.js` *before* a product refers to them.
+- **Company details**: fill in licence numbers, phone, email and address in `site` in `lib/data.js`.
 
 Have your vaidya review every historical and therapeutic statement before launch,
 and remove the sample reviews unless they are real.
 
-## Before going live: what still needs a backend
+## What is stored where
 
-This version stores accounts, carts and orders **in each visitor's browser**, so it
-works as a fully clickable demo with no server. A real store also needs:
+- **Backend database**: products, stock, accounts, orders, signed-in wishlists, newsletter sign-ups.
+- **Visitor's browser**: the cart, the applied coupon, a guest's wishlist (moved into the account on
+  sign-in) and the sign-in token.
 
-- **Payments**: a gateway such as Razorpay, Cashfree or Stripe. The checkout's
-  "Place order" step is where it plugs in.
-- **Real accounts and orders**: a backend or platform (e.g. Supabase or Firebase,
-  or Shopify/WooCommerce as the commerce engine behind this design) so orders reach you
-  and customers can log in from any device.
+## Before going live
+
+- **Payments**: connect a gateway such as Razorpay or Cashfree. Until then UPI and card orders are saved
+  as "Payment pending" and nothing is charged; cash on delivery works fully.
 - **Order emails/SMS, shipping integration (e.g. Shiprocket), GST invoices**.
 - **Legal pages**: privacy policy, terms, refund and shipping policy.
 

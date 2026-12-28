@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { D, ING, S, inr, onePerGroup, priceLabel, productHaystack, totals } from "@/lib/utils";
+import { api } from "@/lib/api";
+import { ING, S, inr, onePerGroup, priceLabel, productHaystack } from "@/lib/utils";
 import { useStore } from "./StoreProvider";
 import { LeafBadge, ProductArt } from "./art";
 import { CartIcon, CloseIcon, HeartIcon, LeafIcon, MenuIcon, SearchIcon, UserIcon } from "./icons";
@@ -65,13 +66,19 @@ export function NewsletterForm() {
   return (
     <form
       style={{ display: "flex", gap: 8, marginBottom: 16 }}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        toast("Thank you! Seasonal wisdom will arrive in your inbox.");
-        e.currentTarget.reset();
+        const f = e.currentTarget;
+        try {
+          await api("/newsletter", { method: "POST", body: { email: f.email.value } });
+          toast("Thank you! Seasonal wisdom will arrive in your inbox.");
+          f.reset();
+        } catch (ex) {
+          toast(ex.message, "err");
+        }
       }}
     >
-      <input className="input" type="email" required placeholder="Your email" aria-label="Email for newsletter" />
+      <input className="input" name="email" type="email" required placeholder="Your email" aria-label="Email for newsletter" />
       <button className="btn btn-gold btn-sm">Join</button>
     </form>
   );
@@ -80,7 +87,7 @@ export function NewsletterForm() {
 export function CartDrawer() {
   const st = useStore();
   const close = () => st.setCartOpen(false);
-  const t = totals(st.cart, { coupon: st.coupon });
+  const t = st.totals();
   return (
     <>
       <div className={`overlay${st.cartOpen ? " show" : ""}`} onClick={close} />
@@ -137,7 +144,7 @@ export function SearchOverlay() {
   }, [st.searchOpen]);
 
   const t = term.trim().toLowerCase();
-  const ps = t ? onePerGroup(D.products.filter((p) => productHaystack(p).includes(t))) : [];
+  const ps = t ? onePerGroup(st.products.filter((p) => productHaystack(p).includes(t))) : [];
   const gs = t
     ? Object.entries(ING).filter(([, g]) => (g.name + " " + g.latin + " " + g.sanskrit).toLowerCase().includes(t))
     : [];
@@ -167,7 +174,7 @@ export function SearchOverlay() {
           {ps.map((p) => (
             <Link key={p.id} href={`/product/${p.slug}`} onClick={close}>
               <span className="li-art"><ProductArt p={p} className="" /></span>
-              <span><b>{p.group || p.name}</b><br /><small>{priceLabel(p)} · {p.category}</small></span>
+              <span><b>{p.group || p.name}</b><br /><small>{priceLabel(p, st.products)} · {p.category}</small></span>
             </Link>
           ))}
           {gs.map(([k, g]) => (

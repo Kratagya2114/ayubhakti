@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { D, S, byId, inr, totals } from "@/lib/utils";
+import { inr } from "@/lib/utils";
 import { useStore } from "./StoreProvider";
 import { Ornament } from "./art";
 import { HeartIcon, LeafIcon, LockIcon, ScrollIcon, SealIcon } from "./icons";
@@ -39,9 +39,9 @@ export function NotFoundBlock() {
 export function CartView() {
   const st = useStore();
   const [code, setCode] = useState("");
-  useEffect(() => setCode(st.coupon), [st.coupon]);
+  useEffect(() => setCode(st.coupon?.code || ""), [st.coupon]);
   if (!st.ready) return null;
-  const t = totals(st.cart, { coupon: st.coupon });
+  const t = st.totals();
 
   if (!st.cart.length)
     return (
@@ -55,13 +55,15 @@ export function CartView() {
       </section>
     );
 
-  const apply = (e) => {
+  const apply = async (e) => {
     e.preventDefault();
-    const c = code.trim().toUpperCase();
-    if (!c) return st.setCoupon("");
-    if (!D.coupons[c]) return st.toast("That coupon code isn't valid", "err");
-    st.setCoupon(c);
-    st.toast(`Coupon ${c} applied`);
+    if (!code.trim()) return st.clearCoupon();
+    try {
+      const c = await st.applyCoupon(code.trim());
+      st.toast(`Coupon ${c.code} applied`);
+    } catch (ex) {
+      st.toast(ex.message, "err");
+    }
   };
 
   return (
@@ -96,6 +98,11 @@ export function CheckoutView() {
   const [opts, setOpts] = useState({ ship: "standard", payment: "upi" });
   const [bad, setBad] = useState([]);
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { refreshCatalog } = st;
+  useEffect(() => {
+    refreshCatalog(); // show today's prices and stock before paying
+  }, [refreshCatalog]);
 
   const redirect = placing.current
     ? null
@@ -105,14 +112,16 @@ export function CheckoutView() {
         ? "/cart"
         : null;
   const show = useGate(redirect);
-  if (!show || !st.user) return null;
+  // Orders load first because the last delivery address pre-fills the form.
+  if (!show || !st.user || (!st.orders && !st.ordersFailed)) return null;
 
   const u = st.user;
-  const last = st.myOrders[0]?.address || {};
-  const t = totals(st.cart, { coupon: st.coupon, ...opts });
+  const last = st.orders?.[0]?.address || {};
+  const t = st.totals(opts);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     const f = e.currentTarget;
     const invalid = FIELDS.filter((k) => !f[k].value.trim() || !f[k].checkValidity());
     setBad(invalid);
@@ -122,24 +131,17 @@ export function CheckoutView() {
       return;
     }
     const address = Object.fromEntries(FIELDS.map((k) => [k, f[k].value.trim()]));
-    const order = {
-      id: "AYB" + Date.now().toString(36).toUpperCase(),
-      email: u.email,
-      date: new Date().toISOString(),
-      items: st.cart.map((i) => {
-        const p = byId(i.id);
-        return { id: p.id, name: p.name, price: p.price, qty: i.qty };
-      }),
-      address,
-      ...opts,
-      totals: t,
-      status: "Confirmed",
-    };
-    placing.current = true;
-    st.addOrder(order);
-    st.clearCart();
-    st.setCoupon("");
-    router.push("/orders/" + order.id);
+    setErr("");
+    setBusy(true);
+    placing.current = true; // the cart empties before the next page opens: don't bounce to /cart
+    try {
+      const order = await st.placeOrder({ address, ...opts });
+      router.push("/orders/" + order.id);
+    } catch (ex) {
+      placing.current = false;
+      setBusy(false);
+      setErr(ex.message);
+    }
   };
 
   const field = (k, label, props = {}) => (
@@ -187,12 +189,12 @@ export function CheckoutView() {
             <label className="radio-card">
               <input type="radio" name="ship" value="standard" checked={opts.ship === "standard"} onChange={() => setOpts({ ...opts, ship: "standard" })} />
               <span><b>Standard delivery</b><small>4–6 working days</small></span>
-              <span className="rc-price">{inr(S.shipping.standard)} / Free over {inr(S.freeShippingAbove)}</span>
+              <span className="rc-price">{inr(st.settings.shipping.standard)} / Free over {inr(st.settings.freeShippingAbove)}</span>
             </label>
             <label className="radio-card">
               <input type="radio" name="ship" value="express" checked={opts.ship === "express"} onChange={() => setOpts({ ...opts, ship: "express" })} />
               <span><b>Express delivery</b><small>1–2 working days</small></span>
-              <span className="rc-price">{inr(S.shipping.express)}</span>
+              <span className="rc-price">{inr(st.settings.shipping.express)}</span>
             </label>
           </div>
           <div className="panel" style={{ marginTop: 20 }}>
@@ -205,14 +207,14 @@ export function CheckoutView() {
               <label key={v} className="radio-card">
                 <input type="radio" name="payment" value={v} checked={opts.payment === v} onChange={() => setOpts({ ...opts, payment: v })} />
                 <span><b>{title}</b><small>{sub}</small></span>
-                {v === "cod" && <span className="rc-price">+{inr(S.codFee)}</span>}
+                {v === "cod" && <span className="rc-price">+{inr(st.settings.codFee)}</span>}
               </label>
             ))}
             <div className="secure-note">
               <LockIcon />
               <span>
-                Demo mode: no payment is taken. At launch, payments are handled securely by your payment gateway (e.g.
-                Razorpay); card details never touch this site.
+                Online payment isn&apos;t available yet: UPI and card orders are saved as payment pending and nothing is
+                charged. Choose cash on delivery to confirm your order now.
               </span>
             </div>
           </div>
@@ -220,7 +222,7 @@ export function CheckoutView() {
         <aside className="panel summary">
           <h3>Your order</h3>
           {st.cart.map((i) => {
-            const p = byId(i.id);
+            const p = i.product;
             return (
               <div key={i.id} className="sum-row"><span>{p.name} × {i.qty}</span><span>{inr(p.price * i.qty)}</span></div>
             );
@@ -228,7 +230,7 @@ export function CheckoutView() {
           <hr style={{ border: 0, borderTop: "1px solid var(--line)" }} />
           <SummaryRows t={t} />
           <p className="form-error">{err}</p>
-          <button className="btn btn-primary btn-block">Place order</button>
+          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Placing your order…" : "Place order"}</button>
         </aside>
       </form>
     </>
@@ -242,12 +244,14 @@ export function AuthView({ mode, next: rawNext }) {
   const next = safeNext(rawNext);
   const done = useRef(false);
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
   const reg = mode === "register";
   const show = useGate(st.user && !done.current ? next : null);
   if (!show && !done.current) return null;
 
   const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     const f = e.currentTarget;
     const email = f.email.value.trim().toLowerCase();
     const pw = f.pw.value;
@@ -256,20 +260,23 @@ export function AuthView({ mode, next: rawNext }) {
         const name = f.name.value.trim();
         if (name.length < 2) return setErr("Please enter your full name.");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErr("Please enter a valid email address.");
-        if (pw.length < 6) return setErr("Password must be at least 6 characters.");
+        if (pw.length < 8) return setErr("Password must be at least 8 characters.");
         if (pw !== f.pw2.value) return setErr("Passwords do not match.");
         done.current = true;
+        setBusy(true);
         await st.register(name, email, pw);
         st.toast(`Welcome to Ayubhakti, ${name.split(" ")[0]}!`);
       } else {
         if (!email || !pw) return setErr("Please enter your email and password.");
         done.current = true;
+        setBusy(true);
         await st.login(email, pw);
         st.toast("Welcome back!");
       }
       router.push(next);
     } catch (ex) {
       done.current = false;
+      setBusy(false);
       setErr(ex.message);
     }
   };
@@ -290,13 +297,13 @@ export function AuthView({ mode, next: rawNext }) {
           <div className="field"><label htmlFor="a-email">Email</label><input id="a-email" name="email" type="email" required autoComplete="email" /></div>
           <div className="field">
             <label htmlFor="a-pw">Password</label>
-            <input id="a-pw" name="pw" type="password" required minLength={6} autoComplete={reg ? "new-password" : "current-password"} />
+            <input id="a-pw" name="pw" type="password" required minLength={8} autoComplete={reg ? "new-password" : "current-password"} />
           </div>
           {reg && (
             <div className="field"><label htmlFor="a-pw2">Confirm password</label><input id="a-pw2" name="pw2" type="password" required autoComplete="new-password" /></div>
           )}
           <p className="form-error">{err}</p>
-          <button className="btn btn-primary btn-block">{reg ? "Create account" : "Sign in"}</button>
+          <button className="btn btn-primary btn-block" disabled={busy}>{reg ? "Create account" : "Sign in"}</button>
         </form>
         <p className="auth-alt">
           {reg ? "Already have an account? " : "New to Ayubhakti? "}
@@ -327,8 +334,13 @@ export function AccountView() {
       <section className="container cols">
         <div>
           <h3>Your orders</h3>
-          {st.myOrders.length ? (
-            st.myOrders.map((o) => (
+          {!st.orders ? (
+            <div className="panel empty">
+              <p>{st.ordersFailed ? "We couldn't load your orders." : "Loading your orders…"}</p>
+              {st.ordersFailed && <button className="btn btn-primary btn-sm" onClick={st.loadOrders}>Try again</button>}
+            </div>
+          ) : st.orders.length ? (
+            st.orders.map((o) => (
               <div key={o.id} className="order-card">
                 <div className="oc-head">
                   <div>
@@ -377,8 +389,17 @@ export function AccountView() {
 export function OrderView({ id }) {
   const st = useStore();
   if (!st.ready) return null;
-  const o = st.getOrder(id);
-  if (!o || !st.user || o.email !== st.user.email) return <NotFoundBlock />;
+  if (st.user && !st.orders)
+    return (
+      <section className="container">
+        <div className="empty" style={{ padding: "120px 20px" }}>
+          <p>{st.ordersFailed ? "We couldn't load your order." : "Loading your order…"}</p>
+          {st.ordersFailed && <button className="btn btn-primary" onClick={st.loadOrders}>Try again</button>}
+        </div>
+      </section>
+    );
+  const o = st.user && st.orders.find((x) => x.id === id);
+  if (!o) return <NotFoundBlock />;
   const eta = new Date(new Date(o.date).getTime() + (o.ship === "express" ? 2 : 6) * 864e5).toLocaleDateString("en-IN", {
     weekday: "long",
     day: "numeric",
@@ -391,18 +412,22 @@ export function OrderView({ id }) {
       <div className="steps container" style={{ marginTop: 40 }}>
         <div data-n="1" className="on">Cart</div>
         <div data-n="2" className="on">Details</div>
-        <div data-n="3" className="on">Confirmed</div>
+        <div data-n="3" className="on">{o.paymentPending ? "Saved" : "Confirmed"}</div>
       </div>
       <section className="container" style={{ maxWidth: 760, paddingBottom: 90, textAlign: "center" }}>
         <div className="success-seal"><SealIcon /></div>
         <h1>Dhanyavad, {a.name.split(" ")[0]}!</h1>
         <p style={{ color: "var(--ink-soft)" }}>
-          Your order <b>{o.id}</b> is confirmed. Expected delivery by <b>{eta}</b>.
+          {o.paymentPending ? (
+            <>Your order <b>{o.id}</b> is saved, but not confirmed yet: online payment isn&apos;t available, so nothing has been charged.</>
+          ) : (
+            <>Your order <b>{o.id}</b> is {o.status.toLowerCase()}. Expected delivery by <b>{eta}</b>.</>
+          )}
         </p>
         <div className="panel" style={{ textAlign: "left", marginTop: 30 }}>
           <h3>Items</h3>
           {o.items.map((i) => (
-            <div key={i.id} className="sum-row" style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
+            <div key={i.name} className="sum-row" style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
               <span>
                 {i.name} × {i.qty}
               </span>
@@ -417,7 +442,7 @@ export function OrderView({ id }) {
             </div>
             <div>
               <b>Payment</b><br />
-              <small>{pay}{o.payment === "cod" ? "" : " (demo, not charged)"}</small>
+              <small>{pay}{o.paymentPending ? " (pending, not charged)" : ""}</small>
             </div>
           </div>
         </div>
@@ -434,7 +459,7 @@ export function OrderView({ id }) {
 export function WishlistView() {
   const st = useStore();
   if (!st.ready) return null;
-  const ps = st.wish.map(byId).filter(Boolean);
+  const ps = st.wish.map(st.byId);
   return (
     <>
       <section className="page-head container">

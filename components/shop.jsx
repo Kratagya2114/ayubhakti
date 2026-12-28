@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ING, S, byId, inr, off, priceLabel, stars, variants } from "@/lib/utils";
+import { ING, inr, off, priceLabel, stars, variants } from "@/lib/utils";
 import { narrator } from "@/lib/narrator";
 import { useStore } from "./StoreProvider";
 import { LeafBadge, ProductArt } from "./art";
@@ -30,16 +30,23 @@ export function WishButton({ id, name, className = "wish-btn", style }) {
 export function useAddToCart() {
   const st = useStore();
   return (id, qty = 1) => {
-    st.addToCart(id, qty);
-    st.toast(`${byId(id).name} added to cart`);
+    const { name } = st.byId(id);
+    if (st.addToCart(id, qty)) st.toast(`${name} added to cart`);
+    else st.toast(`You already have the most we can sell of ${name}`, "err");
     st.setCartOpen(true);
   };
 }
 
-export function ProductCard({ p }) {
+/** The product with its latest price and stock; pages can be up to a minute behind. */
+const useLive = (p) => useStore().byId(p.id) || p;
+
+export function ProductCard({ p: listed }) {
+  const p = useLive(listed);
+  const { products, maxQty } = useStore();
   const add = useAddToCart();
   const o = off(p);
-  const vs = variants(p);
+  const vs = variants(p, products);
+  const soldOut = maxQty(p.id) < 1;
   const name = p.group || p.name;
   return (
     <article className="card reveal">
@@ -55,11 +62,11 @@ export function ProductCard({ p }) {
         {p.rating && <div className="stars">{stars(p.rating)}<small>{p.rating} ({p.reviews})</small></div>}
         <p className="card-short">{p.short}</p>
         <div className="card-foot">
-          <div className="price"><b>{priceLabel(p)}</b>{o > 0 && <s>{inr(p.mrp)}</s>}</div>
+          <div className="price"><b>{priceLabel(p, products)}</b>{o > 0 && <s>{inr(p.mrp)}</s>}</div>
           {vs.length > 1 ? (
             <Link className="btn btn-primary btn-sm" href={`/product/${p.slug}`}>Choose {(p.optionType || "Size").toLowerCase()}</Link>
           ) : (
-            <button className="btn btn-primary btn-sm" onClick={() => add(p.id)}>Add to cart</button>
+            <button className="btn btn-primary btn-sm" disabled={soldOut} onClick={() => add(p.id)}>{soldOut ? "Out of stock" : "Add to cart"}</button>
           )}
         </div>
       </div>
@@ -75,7 +82,8 @@ export const ProductGrid = ({ products }) => (
 
 export function CartLine({ item }) {
   const st = useStore();
-  const p = byId(item.id);
+  const p = item.product;
+  const max = st.maxQty(p.id);
   return (
     <div className="line-item">
       <Link className="li-art" href={`/product/${p.slug}`}><ProductArt p={p} className="" /></Link>
@@ -85,8 +93,9 @@ export function CartLine({ item }) {
         <div className="qty sm">
           <button aria-label="Decrease" onClick={() => st.setQty(p.id, item.qty - 1)}>−</button>
           <span>{item.qty}</span>
-          <button aria-label="Increase" onClick={() => st.setQty(p.id, item.qty + 1)}>+</button>
+          <button aria-label="Increase" disabled={item.qty >= max} onClick={() => st.setQty(p.id, item.qty + 1)}>+</button>
         </div>
+        {item.qty > max && <p className="stock-low">{max ? `Only ${max} left in stock` : "Out of stock"}</p>}
       </div>
       <div className="li-right">
         <b>{inr(p.price * item.qty)}</b>
@@ -97,8 +106,9 @@ export function CartLine({ item }) {
 }
 
 export function FreeShipBar({ sub }) {
-  const left = S.freeShippingAbove - sub;
-  const pct = Math.min(100, (sub / S.freeShippingAbove) * 100);
+  const { freeShippingAbove } = useStore().settings;
+  const left = freeShippingAbove - sub;
+  const pct = Math.min(100, (sub / freeShippingAbove) * 100);
   return (
     <div className="free-ship">
       {left > 0 ? <>Add <b>{inr(left)}</b> more for free shipping</> : <>🎉 You&apos;ve unlocked <b>free shipping</b></>}
@@ -115,7 +125,7 @@ export function SummaryRows({ t, withTotal = true }) {
       <div className="sum-row"><span>Subtotal</span><b>{inr(t.sub)}</b></div>
       {t.disc > 0 && (
         <div className="sum-row">
-          <span>Coupon {t.coupon} ({Math.round(t.rate * 100)}%)</span>
+          <span>Coupon {t.coupon} ({t.percent}%)</span>
           <span className="green">−{inr(t.disc)}</span>
         </div>
       )}
@@ -130,23 +140,39 @@ export function SummaryRows({ t, withTotal = true }) {
   );
 }
 
+export function ProductPrice({ p: listed }) {
+  const p = useLive(listed);
+  const o = off(p);
+  return (
+    <div className="pd-price">
+      <b>{inr(p.price)}</b>
+      {o > 0 ? <s>MRP {inr(p.mrp)}</s> : <small style={{ color: "var(--muted)" }}>MRP, inclusive of all taxes</small>}
+      {o > 0 && <span className="save">Save {o}%</span>}
+    </div>
+  );
+}
+
 /** Quantity, add to cart, buy now and wishlist on the product page. */
-export function BuyBox({ p }) {
-  const [qty, setQty] = useState(1);
+export function BuyBox({ p: listed }) {
+  const p = useLive(listed);
   const st = useStore();
+  const max = st.maxQty(p.id);
+  const [wanted, setQty] = useState(1);
+  const qty = Math.max(Math.min(wanted, max), 1);
   const add = useAddToCart();
   const router = useRouter();
   return (
     <>
       <div className="pd-buy">
         <div className="qty">
-          <button aria-label="Decrease" onClick={() => setQty((q) => Math.max(q - 1, 1))}>−</button>
+          <button aria-label="Decrease" onClick={() => setQty(Math.max(qty - 1, 1))}>−</button>
           <span>{qty}</span>
-          <button aria-label="Increase" onClick={() => setQty((q) => Math.min(q + 1, 20))}>+</button>
+          <button aria-label="Increase" disabled={qty >= max} onClick={() => setQty(qty + 1)}>+</button>
         </div>
-        <button className="btn btn-primary" onClick={() => add(p.id, qty)}>Add to cart</button>
+        <button className="btn btn-primary" disabled={max < 1} onClick={() => add(p.id, qty)}>{max < 1 ? "Out of stock" : "Add to cart"}</button>
         <button
           className="btn btn-gold"
+          disabled={max < 1}
           onClick={() => {
             st.addToCart(p.id, qty);
             router.push("/checkout");
@@ -156,7 +182,7 @@ export function BuyBox({ p }) {
         </button>
         <WishButton id={p.id} className="icon-btn wish-btn" style={{ position: "static" }} />
       </div>
-      {p.stock < 25 && <p className="stock-low">Only {p.stock} left in this batch</p>}
+      {p.stock > 0 && p.stock < 25 && <p className="stock-low">Only {p.stock} left in this batch</p>}
     </>
   );
 }
