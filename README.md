@@ -38,6 +38,7 @@ Every push to `main` deploys automatically.
 | `/heritage` | History, doshas, eight branches |
 | `/cart`, `/checkout`, `/orders/[id]` | Cart, checkout, order confirmation |
 | `/login`, `/register`, `/account`, `/wishlist` | Account pages |
+| `/admin` | Store admin (orders, products and stock, customers, coupons). Only accounts with the admin role can use it |
 
 Old links like `/#/product/x` from the previous site are redirected to the new URLs.
 
